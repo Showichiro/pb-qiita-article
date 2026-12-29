@@ -1,6 +1,11 @@
 /** @jsxImportSource react */
 import type { ArticleCountGroupByUser, LikesCountSchema } from "@/schemas";
-import { Suspense, useLayoutEffect, type ComponentType } from "react";
+import {
+  Suspense,
+  useLayoutEffect,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import { QueryErrorResetBoundary } from "@tanstack/react-query";
 import { createRoot, type Root } from "react-dom/client";
 import {
@@ -32,6 +37,17 @@ type AppModule = {
   default: ComponentType<RankingInitialData & { initialDraft?: RankingDraft }>;
 };
 const roots = new WeakMap<HTMLElement, Root>();
+
+function Ready({
+  onReady,
+  children,
+}: {
+  onReady: () => void;
+  children: ReactNode;
+}) {
+  useLayoutEffect(onReady, [onReady]);
+  return children;
+}
 
 export function readInitialData(container: HTMLElement): RankingInitialData {
   const bootstrap = container.ownerDocument.getElementById("ranking-bootstrap");
@@ -149,70 +165,68 @@ export async function mountRankingApp(
   const version = editVersion;
   const form = container.querySelector("form");
   const draft = form ? readDraft(form, props.initialConfig) : undefined;
-  function Ready() {
-    useLayoutEffect(() => {
-      stopTracking();
-      if (version !== editVersion) {
-        queueMicrotask(() => {
-          root.unmount();
-          roots.delete(container);
-        });
-        return;
+  const onReady = () => {
+    stopTracking();
+    if (version !== editVersion) {
+      queueMicrotask(() => {
+        root.unmount();
+        roots.delete(container);
+      });
+      return;
+    }
+    const focused = container.ownerDocument.activeElement;
+    const focusName =
+      focused && container.contains(focused)
+        ? focused.getAttribute("name")
+        : null;
+    const focusAction =
+      focused instanceof HTMLElement &&
+      focused.hasAttribute("data-ranking-action");
+    const selection =
+      focused instanceof HTMLInputElement && focused.selectionStart !== null
+        ? {
+            start: focused.selectionStart,
+            end: focused.selectionEnd,
+            direction: focused.selectionDirection,
+          }
+        : null;
+    const target =
+      focused && container.contains(focused)
+        ? Array.from(
+            clientContainer.querySelectorAll(
+              "input, select, button, [data-ranking-action]",
+            ),
+          ).find((field) =>
+            focusName
+              ? field.getAttribute("name") === focusName
+              : focusAction && field.hasAttribute("data-ranking-action"),
+          )
+        : undefined;
+    if (focused && container.contains(focused) && !target) {
+      queueMicrotask(() => {
+        root.unmount();
+        roots.delete(container);
+      });
+      return;
+    }
+    container.replaceChildren(clientContainer);
+    if (target instanceof HTMLElement) {
+      const sheet = target.closest("dialog");
+      if (sheet && !sheet.open) {
+        if (window.matchMedia?.("(max-width: 599px)").matches)
+          sheet.showModal();
+        else sheet.show();
       }
-      const focused = container.ownerDocument.activeElement;
-      const focusName =
-        focused && container.contains(focused)
-          ? focused.getAttribute("name")
-          : null;
-      const focusAction =
-        focused instanceof HTMLElement &&
-        focused.hasAttribute("data-ranking-action");
-      const selection =
-        focused instanceof HTMLInputElement && focused.selectionStart !== null
-          ? {
-              start: focused.selectionStart,
-              end: focused.selectionEnd,
-              direction: focused.selectionDirection,
-            }
-          : null;
-      const target =
-        focused && container.contains(focused)
-          ? Array.from(
-              clientContainer.querySelectorAll(
-                "input, select, button, [data-ranking-action]",
-              ),
-            ).find((field) =>
-              focusName
-                ? field.getAttribute("name") === focusName
-                : focusAction && field.hasAttribute("data-ranking-action"),
-            )
-          : undefined;
-      if (focused && container.contains(focused) && !target) {
-        queueMicrotask(() => {
-          root.unmount();
-          roots.delete(container);
-        });
-        return;
-      }
-      container.replaceChildren(clientContainer);
-      if (target instanceof HTMLElement) {
-        const sheet = target.closest("dialog");
-        if (sheet && !sheet.open) {
-          if (window.matchMedia?.("(max-width: 599px)").matches)
-            sheet.showModal();
-          else sheet.show();
-        }
-        target.focus({ preventScroll: true });
-      }
-      if (selection && target instanceof HTMLInputElement)
-        target.setSelectionRange(
-          selection.start,
-          selection.end,
-          selection.direction ?? undefined,
-        );
-    }, []);
-    return <App {...props} initialDraft={draft} />;
-  }
+      target.focus({ preventScroll: true });
+    }
+    if (selection && target instanceof HTMLInputElement)
+      target.setSelectionRange(
+        selection.start,
+        selection.end,
+        selection.direction ?? undefined,
+      );
+  };
+  const readyContent = <App {...props} initialDraft={draft} />;
 
   root.render(
     <QueryProvider>
@@ -223,7 +237,7 @@ export async function mountRankingApp(
             fallbackMessage="ランキングを取得できませんでした"
           >
             <Suspense fallback={<p role="status">読み込み中…</p>}>
-              <Ready />
+              <Ready onReady={onReady}>{readyContent}</Ready>
             </Suspense>
           </QueryErrorBoundary>
         )}
