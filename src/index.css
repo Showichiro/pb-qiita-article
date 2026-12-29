@@ -10,6 +10,49 @@
 }
 
 /*
+  Design tokens (unified-design-system). `static` keeps them on :root even
+  when no utility references them, so plain CSS below can rely on them.
+
+  Breakpoints follow the M3 Window Size Classes:
+    < 600 Compact | 600-839 Medium (sm) | 840-1199 Expanded (md)
+    1200-1599 Large (lg) | >= 1600 Extra-large (xl)
+  Radii use the 4 / 8 / 12px scale (rounded-full stays for pills).
+*/
+@theme static {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+    "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
+    "Noto Sans Mono CJK JP", monospace;
+
+  --breakpoint-sm: 37.5rem;
+  --breakpoint-md: 52.5rem;
+  --breakpoint-lg: 75rem;
+  --breakpoint-xl: 100rem;
+  --breakpoint-2xl: initial;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.75rem;
+  --radius-4xl: 0.75rem;
+}
+
+:root {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+    "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
+    "Noto Sans Mono CJK JP", monospace;
+}
+
+/*
   The default border color has changed to `currentColor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
   looks the same as it did with Tailwind CSS v3.
@@ -28,18 +71,94 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+}
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
 }
 
-/* Mobile shell: allow Japanese headings and long content to wrap naturally. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  /* biome-ignore-start lint/complexity/noImportantStyles: reduced motion must beat every component transition */
+  *,
+  ::after,
+  ::before,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* biome-ignore-end lint/complexity/noImportantStyles: reduced motion must beat every component transition */
+}
+
+/* Dates, counts and ranks align by column everywhere (shell and islands). */
+table,
+.table,
+.badge,
+time,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Page shell: wide screens keep a centred, readable measure. */
 .page-layout {
   min-width: 0;
 }
-@media (max-width: 639px) {
+.page-layout,
+.page-title {
+  width: 100%;
+  max-width: var(--page-max-width, 80rem);
+  margin-inline: auto;
+}
+
+/*
+  Compact (< 600px): every control is a >= 44x44px target. `min-height`
+  (not `height`) lets controls grow with 200% text zoom instead of clipping,
+  and text fields stay >= 16px so iOS Safari does not zoom on focus.
+*/
+@media (max-width: 599px) {
   .navbar {
     min-height: 3.5rem;
   }
+  .btn {
+    height: auto;
+    min-height: var(--hit-target, 2.75rem);
+    padding-block: 0.5rem;
+  }
   .navbar-center .btn {
     font-size: 1.125rem;
+  }
+  .btn-circle,
+  .btn-square {
+    min-width: var(--hit-target, 2.75rem);
+  }
+  .menu
+    :where(
+      li:not(.menu-title) > :is(a, button, summary),
+      li > details > summary
+    ) {
+    min-height: var(--hit-target, 2.75rem);
+    align-content: center;
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+  }
+  input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    height: auto;
+    min-height: var(--hit-target, 2.75rem);
+    font-size: 1rem;
   }
 }

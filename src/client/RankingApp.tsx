@@ -3,6 +3,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -32,6 +33,12 @@ import {
   type RankingQuery,
   type RankingRequestQuery,
 } from "./ranking";
+import {
+  chartLabelStyle,
+  chartTickStyle,
+  chartTooltipStyle,
+  prefersReducedMotion,
+} from "./chart-tokens";
 import { useRankingSearch } from "./useRankingSearch";
 import { RankingSearchForm } from "./RankingSearchForm";
 import { DataVersionControls } from "./data-version-controls";
@@ -145,7 +152,9 @@ function RankingResults({ query, result, isPending }: ResultsProps) {
             <h2 id="likes" className="text-3xl">
               いいね数ランキング
             </h2>
-            <p>期間内に公開された記事の現在の合計いいね数です。</p>
+            <p className="page-prose">
+              期間内に公開された記事の現在の合計いいね数です。
+            </p>
             {query.view === "chart" && <LikesChart rows={likeRows} />}
             <RankingTable
               kind="likes"
@@ -172,16 +181,33 @@ function PostChart({ rows }: { rows: ArticleCountGroupByUser[] }) {
             title="記事数ランキング"
             margin={{ top: 8, right: 16, bottom: 8, left: 8 }}
           >
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis type="number" allowDecimals={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+            <XAxis
+              type="number"
+              allowDecimals={false}
+              stroke="var(--chart-axis)"
+              tick={chartTickStyle}
+            />
             <YAxis
               type="category"
               dataKey="userId"
               width={96}
-              tick={{ fontSize: 12 }}
+              stroke="var(--chart-axis)"
+              tick={chartTickStyle}
             />
-            <Tooltip />
-            <Bar dataKey="count" name="記事数" fill="var(--color-primary)" />
+            <Tooltip contentStyle={chartTooltipStyle} />
+            <Bar
+              dataKey="count"
+              name="記事数"
+              fill="var(--chart-series-1)"
+              isAnimationActive={!prefersReducedMotion()}
+            >
+              <LabelList
+                dataKey="count"
+                position="right"
+                style={chartLabelStyle}
+              />
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       )}
@@ -210,20 +236,33 @@ function LikesChart({ rows }: { rows: LikesCountSchema[] }) {
             title="記事の現在の合計いいね数ランキング"
             margin={{ top: 8, right: 16, bottom: 8, left: 8 }}
           >
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis type="number" allowDecimals={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+            <XAxis
+              type="number"
+              allowDecimals={false}
+              stroke="var(--chart-axis)"
+              tick={chartTickStyle}
+            />
             <YAxis
               type="category"
               dataKey="userId"
               width={96}
-              tick={{ fontSize: 12 }}
+              stroke="var(--chart-axis)"
+              tick={chartTickStyle}
             />
-            <Tooltip />
+            <Tooltip contentStyle={chartTooltipStyle} />
             <Bar
               dataKey="chartLikes"
               name="現在の合計いいね数"
-              fill="var(--color-primary)"
-            />
+              fill="var(--chart-series-1)"
+              isAnimationActive={!prefersReducedMotion()}
+            >
+              <LabelList
+                dataKey="chartLikes"
+                position="right"
+                style={chartLabelStyle}
+              />
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       )}

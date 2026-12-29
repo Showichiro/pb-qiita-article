@@ -11,9 +11,10 @@ export const analysisTagFieldClass = "block w-full min-w-0 max-w-full sm:w-64";
 export const analysisTagLabelClass = "block w-full min-w-0 max-w-full sm:w-64";
 export const analysisTagsClass = "block w-full min-w-0 max-w-full";
 export const analysisTagClearClass =
-  "inline-flex min-h-9 items-center underline underline-offset-4";
+  "inline-flex min-h-11 items-center underline underline-offset-4 sm:min-h-9";
 export const analysisTagClearFocusId = "analysis-tag-clear";
-export const analysisActionSlotClass = "flex h-9 w-28 items-center";
+export const analysisActionSlotClass =
+  "flex min-h-11 min-w-28 items-center sm:min-h-9";
 export const analysisActionFocusId = "analysis-auto-search";
 export const analysisResultsClass = "overflow-x-auto";
 export const analysisChartClass = "h-[320px] w-full min-w-0 overflow-hidden";

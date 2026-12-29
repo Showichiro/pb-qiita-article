@@ -198,7 +198,8 @@ export async function mountRankingApp(
       if (target instanceof HTMLElement) {
         const sheet = target.closest("dialog");
         if (sheet && !sheet.open) {
-          if (window.matchMedia?.("(max-width: 639px)").matches) sheet.showModal();
+          if (window.matchMedia?.("(max-width: 599px)").matches)
+            sheet.showModal();
           else sheet.show();
         }
         target.focus({ preventScroll: true });

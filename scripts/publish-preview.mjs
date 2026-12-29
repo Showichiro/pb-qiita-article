@@ -126,6 +126,7 @@ export function publishPreview({
     "node_modules/cf/bin/cf",
     "previews",
     "deploy",
+    "--preview-name",
     `pr-${pullRequest}`,
     "--mode",
     "production",

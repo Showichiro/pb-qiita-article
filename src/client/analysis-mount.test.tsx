@@ -61,7 +61,9 @@ function island(data = bootstrap) {
 
 beforeAll(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-  HTMLDialogElement.prototype.show = function () { this.open = true; };
+  HTMLDialogElement.prototype.show = function () {
+    this.open = true;
+  };
 });
 
 test("reads and validates the SSR bootstrap", () => {
@@ -115,7 +117,7 @@ test("hands off a focused native submit button to the automatic-search hint", as
   if (!form) throw new Error("Missing native form");
   form.insertAdjacentHTML(
     "beforeend",
-    '<div class="flex h-9 w-28 items-center"><button type="submit" data-focus-id="analysis-auto-search">適用</button></div>',
+    '<div class="flex min-h-11 min-w-28 items-center sm:min-h-9"><button type="submit" data-focus-id="analysis-auto-search">適用</button></div>',
   );
   const nativeButton = form.querySelector("button");
   if (!nativeButton) throw new Error("Missing native submit button");

@@ -23,6 +23,7 @@ const chartCapture = vi.hoisted(() => ({
 
 vi.mock("recharts", () => ({
   CartesianGrid: () => null,
+  Legend: () => null,
   Line: ({ dataKey }: { dataKey: string }) => {
     chartCapture.dataKey = dataKey;
     return null;

@@ -1,6 +1,7 @@
 /** @jsxImportSource react */
 import {
   CartesianGrid,
+  Legend,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -9,6 +10,11 @@ import {
   YAxis,
 } from "recharts";
 import type { AnalysisMetric, AnalysisRow } from "./analysis";
+import {
+  chartTickStyle,
+  chartTooltipStyle,
+  prefersReducedMotion,
+} from "./chart-tokens";
 import { analysisChartClass, analysisChartText } from "./analysis-presentation";
 
 export function AnalysisChart({
@@ -24,7 +30,7 @@ export function AnalysisChart({
   return (
     <figure aria-label={label}>
       <figcaption className="sr-only">{label}</figcaption>
-      {description && <p className="mb-2 text-sm">{description}</p>}
+      {description && <p className="page-prose mb-2 text-sm">{description}</p>}
       <div className={analysisChartClass}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
@@ -32,10 +38,24 @@ export function AnalysisChart({
             data={rows}
             margin={{ top: 12, right: 16, bottom: 4, left: 8 }}
           >
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="bucketStart" />
-            <YAxis allowDecimals={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+            <XAxis
+              dataKey="bucketStart"
+              stroke="var(--chart-axis)"
+              tick={chartTickStyle}
+            />
+            <YAxis
+              allowDecimals={false}
+              stroke="var(--chart-axis)"
+              tick={chartTickStyle}
+            />
+            <Legend
+              verticalAlign="top"
+              height={32}
+              wrapperStyle={{ fontSize: 12, color: "var(--chart-label)" }}
+            />
             <Tooltip
+              contentStyle={chartTooltipStyle}
               formatter={(value) => [
                 String(value ?? 0),
                 likes ? "公開記事の現在のいいね数" : "公開記事数",
@@ -46,9 +66,15 @@ export function AnalysisChart({
               type="monotone"
               dataKey={valueKey}
               name={label}
-              stroke="var(--color-primary, #0284c7)"
+              stroke="var(--chart-series-1)"
               strokeWidth={2}
-              dot={false}
+              dot={
+                rows.length <= 31
+                  ? { r: 3, fill: "var(--chart-series-1)" }
+                  : false
+              }
+              activeDot={{ r: 5 }}
+              isAnimationActive={!prefersReducedMotion()}
             />
           </LineChart>
         </ResponsiveContainer>

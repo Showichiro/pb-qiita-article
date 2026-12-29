@@ -341,7 +341,9 @@ export const ArticlesSearch: FC<{
               data-variant="default"
               data-size="default"
               data-focus-id={articlesActionFocusId}
-              class={buttonVariants({ className: "h-9 w-28" })}
+              class={buttonVariants({
+                className: "min-h-11 min-w-28 sm:min-h-9",
+              })}
             >
               検索する
             </button>

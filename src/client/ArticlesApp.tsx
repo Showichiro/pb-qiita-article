@@ -314,10 +314,10 @@ function ArticleResults({
 }
 
 function mobileSnapshot() {
-  return window.matchMedia?.("(max-width: 639px)").matches ?? false;
+  return window.matchMedia?.("(max-width: 599px)").matches ?? false;
 }
 function subscribeMobile(callback: () => void) {
-  const media = window.matchMedia?.("(max-width: 639px)");
+  const media = window.matchMedia?.("(max-width: 599px)");
   media?.addEventListener("change", callback);
   return () => media?.removeEventListener("change", callback);
 }
