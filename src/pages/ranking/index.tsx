@@ -352,7 +352,9 @@ export const RankingPage: FC<{
                     <h2 id="likes" class="text-3xl">
                       いいね数ランキング
                     </h2>
-                    <p>期間内に公開された記事の現在の合計いいね数です。</p>
+                    <p class="page-prose">
+                      期間内に公開された記事の現在の合計いいね数です。
+                    </p>
                     {config.view === "chart" && (
                       <div class={rankingChartFrameClass} aria-hidden="true" />
                     )}

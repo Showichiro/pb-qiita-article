@@ -63,9 +63,11 @@ export const ArticlesTable: FC<{ articles: Array<Article> }> = ({
                 ))}
               </ul>
             </td>
-            <td>{article.likesCount}</td>
-            <td>{article.stocksCount}</td>
-            <td>{dateTimetoDateString(article.createdAt)}</td>
+            <td class="tabular-nums">{article.likesCount}</td>
+            <td class="tabular-nums">{article.stocksCount}</td>
+            <td class="tabular-nums">
+              {dateTimetoDateString(article.createdAt)}
+            </td>
           </tr>
         ))}
       </tbody>
@@ -95,7 +97,7 @@ export const SelectBoxPageLimit: FC<{ page: number; limit: number }> = ({
   return (
     <>
       <select
-        class="select select-bordered"
+        class="select select-bordered text-base sm:text-sm"
         aria-label="page-limit"
         id="page-limit"
         name="page-limit"

@@ -80,7 +80,7 @@ describe("ranking SSR handler against local D1", () => {
     expect(html).toContain('type="submit"');
     expect(html).toContain('data-ranking-action=""');
     expect(html).toContain('class="');
-    expect(html).toContain("h-9 w-28");
+    expect(html).toContain("min-h-11 min-w-28");
     expect(html).toContain("検索する");
     expect(html).toContain('name="topN"');
     expect(html).toContain('value="1"');

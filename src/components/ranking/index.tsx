@@ -22,7 +22,7 @@ export const Ranking: FC<{
           <tbody>
             {articleCountGroupByUsers.map((user, index) => (
               <tr key={`article-count-${user.userId}`}>
-                <td>{index + 1}</td>
+                <td class="tabular-nums">{index + 1}</td>
                 <td>
                   <a
                     className="link"
@@ -34,7 +34,7 @@ export const Ranking: FC<{
                     <span>{user.userName !== "" && `(${user.userName})`}</span>
                   </a>
                 </td>
-                <td>{user.count}</td>
+                <td class="tabular-nums">{user.count}</td>
               </tr>
             ))}
           </tbody>
@@ -55,7 +55,7 @@ export const Ranking: FC<{
           <tbody>
             {likesCounts.map((user, index) => (
               <tr key={`likes-count-${user.userId}`}>
-                <td>{index + 1}</td>
+                <td class="tabular-nums">{index + 1}</td>
                 <td>
                   <a
                     className="link"
@@ -66,7 +66,7 @@ export const Ranking: FC<{
                     <span>{user.userName !== "" && `(${user.userName})`}</span>
                   </a>
                 </td>
-                <td>{user.totalLikesCount}</td>
+                <td class="tabular-nums">{user.totalLikesCount}</td>
               </tr>
             ))}
           </tbody>

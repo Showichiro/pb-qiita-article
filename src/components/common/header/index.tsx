@@ -8,7 +8,7 @@ export const Header: FC<{ children?: Child }> = ({ children }) => {
           <button
             tabindex={0}
             type="button"
-            aria-label="navbar-button"
+            aria-label="メニューを開く"
             class="btn btn-ghost btn-circle"
           >
             <svg

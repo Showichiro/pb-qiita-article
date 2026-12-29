@@ -26,7 +26,9 @@ function island() {
 
 beforeAll(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-  HTMLDialogElement.prototype.show = function () { this.open = true; };
+  HTMLDialogElement.prototype.show = function () {
+    this.open = true;
+  };
 });
 
 test("reads the JSON bootstrap into initial application props", () => {
@@ -97,7 +99,7 @@ test("keeps SSR content when bootstrap data is malformed", async () => {
 test("hands off a focused native search button to the automatic-search hint", async () => {
   const container = island();
   container.innerHTML =
-    '<form action="/articles" method="get"><div class="flex h-9 w-28 items-center"><button type="submit" data-focus-id="articles-auto-search">検索する</button></div></form>';
+    '<form action="/articles" method="get"><div class="flex min-h-11 min-w-28 items-center sm:min-h-9"><button type="submit" data-focus-id="articles-auto-search">検索する</button></div></form>';
   const nativeButton = container.querySelector("button");
   if (!nativeButton) throw new Error("Missing native search button");
   nativeButton.focus();
@@ -185,11 +187,8 @@ test("hands off edits made during download and restores the focused control", as
     container.querySelector<HTMLInputElement>('[name="limit"]')?.value,
   ).toBe("");
   expect(
-    (
-      container.querySelector(
-        'select[name="sort"]',
-      ) as HTMLSelectElement | null
-    )?.value,
+    (container.querySelector('select[name="sort"]') as HTMLSelectElement | null)
+      ?.value,
   ).toBe("likesCount:desc");
   expect(document.activeElement).toBe(
     container.querySelector('[name="since"]'),
@@ -298,7 +297,9 @@ test("transfers focus from the native multiple tag selector", async () => {
   await act(async () =>
     mountArticlesApp(container, async () => ({ default: App })),
   );
-  const target = Array.from(container.querySelectorAll("select")).find((select) => select.name === "tags");
+  const target = Array.from(container.querySelectorAll("select")).find(
+    (select) => select.name === "tags",
+  );
   if (!target) throw new Error("Missing client tags");
   expect(document.activeElement).toBe(target);
   expect(target.multiple).toBe(true);

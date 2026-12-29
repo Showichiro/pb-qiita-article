@@ -322,7 +322,9 @@ export const AnalysisPage: FC<AnalysisBootstrap> = (bootstrap) => {
                     data-slot="button"
                     data-variant="default"
                     data-size="default"
-                    class={buttonVariants({ className: "h-9 w-28" })}
+                    class={buttonVariants({
+                      className: "min-h-11 min-w-28 sm:min-h-9",
+                    })}
                     data-focus-id={analysisActionFocusId}
                   >
                     適用

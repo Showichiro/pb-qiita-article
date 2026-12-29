@@ -22,7 +22,7 @@ export function FilterSheet({
   const attachDialog = useCallback((node: HTMLDialogElement | null) => {
     dialog.current = node;
     if (!node) return;
-    const media = window.matchMedia?.("(max-width: 639px)");
+    const media = window.matchMedia?.("(max-width: 599px)");
     let mobile = media?.matches ?? false;
     const updateViewport = () => {
       const nextMobile = media?.matches ?? false;
@@ -43,7 +43,7 @@ export function FilterSheet({
     const node = dialog.current;
     if (!node) return;
     if (node.open) node.close();
-    else if (window.matchMedia?.("(max-width: 639px)").matches)
+    else if (window.matchMedia?.("(max-width: 599px)").matches)
       node.showModal();
     else node.show();
   };
