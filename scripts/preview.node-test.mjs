@@ -352,11 +352,13 @@ test("preview deploy helper captures exact SHA and both URLs in the artifact and
         CLOUDFLARE_PREVIEW_D1_DATABASE_ID: PREVIEW_D1_ID,
       },
       runCommand: (_command, args) => {
-        assert.deepEqual(args.slice(1, 5), [
+        assert.deepEqual(args.slice(1), [
           "previews",
           "deploy",
+          "--preview-name",
           "pr-430",
           "--mode",
+          "production",
         ]);
         return JSON.stringify({
           type: "preview",
