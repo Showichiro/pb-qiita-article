@@ -231,6 +231,11 @@ describe("RankingApp", () => {
     class TestResizeObserver {
       constructor(private readonly callback: ResizeObserverCallback) {}
       observe(target: Element) {
+        // Recharts 3.11 measures the observed element after this notification.
+        Object.defineProperties(target, {
+          clientWidth: { value: 640 },
+          clientHeight: { value: 320 },
+        });
         this.callback(
           [
             {
