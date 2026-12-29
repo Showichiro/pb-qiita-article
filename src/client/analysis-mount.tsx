@@ -1,5 +1,10 @@
 /** @jsxImportSource react */
-import { Suspense, useLayoutEffect, type ComponentType } from "react";
+import {
+  Suspense,
+  useLayoutEffect,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import { QueryErrorResetBoundary } from "@tanstack/react-query";
 import { createRoot, type Root } from "react-dom/client";
 import {
@@ -23,6 +28,17 @@ type AppProps = {
 
 type AppModule = { default: ComponentType<AppProps> };
 const roots = new WeakMap<HTMLElement, Root>();
+
+function Ready({
+  onReady,
+  children,
+}: {
+  onReady: () => void;
+  children: ReactNode;
+}) {
+  useLayoutEffect(onReady, [onReady]);
+  return children;
+}
 
 export function readAnalysisInitialData(
   container: HTMLElement,
@@ -157,82 +173,80 @@ export async function mountAnalysisApp(
   const form = container.querySelector("form");
   const initial = form ? readFormState(form, initialData) : undefined;
 
-  function Ready() {
-    useLayoutEffect(() => {
-      stopTracking();
-      if (version !== editVersion) {
-        queueMicrotask(() => {
-          root.unmount();
-          roots.delete(container);
-        });
-        return;
+  const onReady = () => {
+    stopTracking();
+    if (version !== editVersion) {
+      queueMicrotask(() => {
+        root.unmount();
+        roots.delete(container);
+      });
+      return;
+    }
+    const focused = container.ownerDocument.activeElement;
+    const focusName =
+      focused && container.contains(focused)
+        ? focused.getAttribute("name")
+        : null;
+    const focusId =
+      focused && container.contains(focused)
+        ? focused.getAttribute("data-focus-id")
+        : null;
+    const selection =
+      focused instanceof HTMLInputElement && focused.selectionStart !== null
+        ? {
+            start: focused.selectionStart,
+            end: focused.selectionEnd,
+            direction: focused.selectionDirection,
+          }
+        : null;
+    const target =
+      focused && container.contains(focused)
+        ? Array.from(
+            clientContainer.querySelectorAll(
+              "input, select, button, a, [data-focus-id]",
+            ),
+          ).find((field) =>
+            focusName
+              ? field.getAttribute("name") === focusName
+              : focusId
+                ? field.getAttribute("data-focus-id") === focusId
+                : focused.tagName === "BUTTON" &&
+                  field.tagName === "BUTTON" &&
+                  field.textContent === focused.textContent,
+          )
+        : undefined;
+    if (focused && container.contains(focused) && !target) {
+      queueMicrotask(() => {
+        root.unmount();
+        roots.delete(container);
+      });
+      return;
+    }
+    container.replaceChildren(clientContainer);
+    if (target instanceof HTMLElement) {
+      const sheet = target.closest("dialog");
+      if (sheet && !sheet.open) {
+        if (window.matchMedia?.("(max-width: 599px)").matches)
+          sheet.showModal();
+        else sheet.show();
       }
-      const focused = container.ownerDocument.activeElement;
-      const focusName =
-        focused && container.contains(focused)
-          ? focused.getAttribute("name")
-          : null;
-      const focusId =
-        focused && container.contains(focused)
-          ? focused.getAttribute("data-focus-id")
-          : null;
-      const selection =
-        focused instanceof HTMLInputElement && focused.selectionStart !== null
-          ? {
-              start: focused.selectionStart,
-              end: focused.selectionEnd,
-              direction: focused.selectionDirection,
-            }
-          : null;
-      const target =
-        focused && container.contains(focused)
-          ? Array.from(
-              clientContainer.querySelectorAll(
-                "input, select, button, a, [data-focus-id]",
-              ),
-            ).find((field) =>
-              focusName
-                ? field.getAttribute("name") === focusName
-                : focusId
-                  ? field.getAttribute("data-focus-id") === focusId
-                  : focused.tagName === "BUTTON" &&
-                    field.tagName === "BUTTON" &&
-                    field.textContent === focused.textContent,
-            )
-          : undefined;
-      if (focused && container.contains(focused) && !target) {
-        queueMicrotask(() => {
-          root.unmount();
-          roots.delete(container);
-        });
-        return;
-      }
-      container.replaceChildren(clientContainer);
-      if (target instanceof HTMLElement) {
-        const sheet = target.closest("dialog");
-        if (sheet && !sheet.open) {
-          if (window.matchMedia?.("(max-width: 599px)").matches)
-            sheet.showModal();
-          else sheet.show();
-        }
-        target.focus({ preventScroll: true });
-      }
-      if (selection && target instanceof HTMLInputElement)
-        target.setSelectionRange(
-          selection.start,
-          selection.end,
-          selection.direction ?? undefined,
-        );
-    }, []);
-    return (
-      <App
-        initialData={initialData}
-        initialDraft={initial?.draft}
-        initialMetric={initial?.metric}
-        initialView={initial?.view}
-      />
-    );
-  }
+      target.focus({ preventScroll: true });
+    }
+    if (selection && target instanceof HTMLInputElement)
+      target.setSelectionRange(
+        selection.start,
+        selection.end,
+        selection.direction ?? undefined,
+      );
+  };
+  const readyContent = (
+    <App
+      initialData={initialData}
+      initialDraft={initial?.draft}
+      initialMetric={initial?.metric}
+      initialView={initial?.view}
+    />
+  );
 
   root.render(
     <QueryProvider>
@@ -243,7 +257,7 @@ export async function mountAnalysisApp(
             fallbackMessage="時系列データを取得できませんでした"
           >
             <Suspense fallback={<p role="status">読み込み中…</p>}>
-              <Ready />
+              <Ready onReady={onReady}>{readyContent}</Ready>
             </Suspense>
           </QueryErrorBoundary>
         )}
