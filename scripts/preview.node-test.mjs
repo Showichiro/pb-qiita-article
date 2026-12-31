@@ -44,8 +44,13 @@ test("preview binding requires a valid nonproduction UUID and leaves production 
       mode: "production",
     });
     assert.equal(previewConfig.worker.env.DB.id, PREVIEW_D1_ID);
+    assert.deepEqual(previewConfig.worker.domains, []);
     assert.equal(productionConfig.worker.env.DB.id, PRODUCTION_D1_ID);
     assert.equal(productionConfig.worker.entrypoint, "./src/worker.ts");
+    assert.deepEqual(productionConfig.worker.domains, [
+      "pb-qiita-articles.showichiro.dev",
+    ]);
+    assert.equal(productionConfig.worker.workersDev, true);
     assert.ok(productionConfig.worker.triggers);
     assert.equal(productionConfig.worker.triggers.length, 1);
     assert.equal(productionConfig.worker.triggers[0].schedule, "0 15 * * *");

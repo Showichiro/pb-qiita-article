@@ -6,6 +6,8 @@ export default defineConfig(({ isPreview }) => ({
     name: "pb-qiita-articles",
     entrypoint: "./src/worker.ts",
     compatibilityDate: "2026-10-01",
+    workersDev: true,
+    domains: isPreview ? [] : ["pb-qiita-articles.showichiro.dev"],
     env: {
       DB: bindings.d1({
         id: selectDatabaseId(
