@@ -146,9 +146,9 @@ bun run deploy
 bun run schema:apply:remote
 ~~~
 
-The new public URL is https://pb-qiita-articles.<account-subdomain>.workers.dev, as printed by cf deploy.
+The production Worker is available at https://pb-qiita-articles.showichiro.dev. Its workers.dev URL (https://pb-qiita-articles.show2305.workers.dev) remains enabled.
 The existing https://pb-qiita-articles.pages.dev site is not redirected by this change and continues serving its last Pages deployment.
-After the first successful Worker deployment, update external links or configure a custom domain. Keeping the old Pages project permits rollback without deleting data.
+The main-branch deploy workflow applies the custom domain from cloudflare.config.ts and Cloudflare creates its DNS record and certificate. Keeping the old Pages project permits rollback without deleting data.
 No production deployment or remote migration is required for local verification.
 Qiita refresh runs in the Worker at 15:00 UTC (00:00 JST) daily. Configure the secret QIITA_API_KEY in Cloudflare Dashboard: Workers & Pages > pb-qiita-articles > Settings > Variables and Secrets (type: Secret); the former GitHub QIITA_API secret is not automatically available to Workers. All org:primebrains pages are fetched and validated before D1 is read or changed. Validated articles and tags are staged as an immutable snapshot in bounded prepared-statement batches. A final transactional compare-and-swap publishes the generation and its active pointer together. Unchanged snapshots preserve the current generation. API errors, invalid responses, duplicate IDs, changing totals or pagination limits abort the run without writes. Successful runs log the published generation and sequence; failures propagate to Cron monitoring. SQL snapshots and the update-PR workflow have been removed. Existing articles are backfilled into a published legacy generation. An empty database returns 503 until its first complete import; tests create their own fixtures. See [the generation contract](docs/data-generations.md).
 
