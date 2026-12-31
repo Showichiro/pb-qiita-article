@@ -32,6 +32,17 @@ import { createHonoWithDBAndOpenAPI } from "./util/factory";
 
 const app = createHonoWithDBAndOpenAPI();
 
+app.use("*", async (c, next) => {
+  const url = new URL(c.req.url);
+  if (url.hostname.toLowerCase() === "pb-qiita-articles.show2305.workers.dev") {
+    return c.redirect(
+      `https://pb-qiita-articles.showichiro.dev${url.pathname}${url.search}`,
+      301,
+    );
+  }
+  await next();
+});
+
 // openapi settings
 app.openAPIRegistry.register("Article", articleSchema);
 app.openAPIRegistry.register("ArticleCount", articleCountGroupByUserSchema);

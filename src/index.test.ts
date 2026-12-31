@@ -38,6 +38,30 @@ describe("Workers application", () => {
   };
   afterAll(() => runtime.dispose());
 
+  test.each([
+    [
+      "https://pb-qiita-articles.show2305.workers.dev/",
+      "https://pb-qiita-articles.showichiro.dev/",
+    ],
+    [
+      "https://pb-qiita-articles.show2305.workers.dev/articles/search?q=hono&page=2",
+      "https://pb-qiita-articles.showichiro.dev/articles/search?q=hono&page=2",
+    ],
+  ])("permanently redirects the legacy hostname %s", async (url, location) => {
+    const response = await request(url, {}, { DB });
+    expect(response.status).toBe(301);
+    expect(response.headers.get("location")).toBe(location);
+  });
+
+  test.each([
+    "https://pr-536-pb-qiita-articles.show2305.workers.dev/",
+    "https://pb-qiita-articles.showichiro.dev/",
+    "http://localhost/",
+  ])("does not redirect other hosts %s", async (url) => {
+    const response = await request(url, {}, { DB });
+    expect(response.status).not.toBe(301);
+  });
+
   test("redirects the root to articles", async () => {
     const response = await request("/", {}, { DB });
     expect(response.status).toBe(302);
